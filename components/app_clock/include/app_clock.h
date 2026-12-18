@@ -39,18 +39,23 @@ typedef struct {
     char chosen[APP_CLOCK_ZONE_LEN];    /**< chosen IANA zone when !automatic */
 } app_clock_zone_t;
 
-/** Time source used by the clock; all callbacks run on the GSP UI loop and must
- * not block. write receives a complete local time with tm_sec = 0 and returns
- * true when the source accepted it. sync asks the network for the time now
- * (tap on the tower) and returns true when a request is under way.
- * zone_get reports the time zone setting; zone_set chooses an IANA zone, or
- * Auto for NULL, and returns true when the source accepted and saved it. */
+/** Time source and settings used by the clock; all callbacks run on the GSP
+ * UI loop and must not block. write receives a complete local time with
+ * tm_sec = 0 and returns true when the source accepted it. sync asks the
+ * network for the time now (tap on the tower) and returns true when a request
+ * is under way. zone_get reports the time zone setting; zone_set chooses an
+ * IANA zone, or Auto for NULL, and returns true when the source accepted and
+ * saved it. rotate_get reports the Auto-rotate setting; rotate_set changes it
+ * and returns true when the source accepted and saved it. The clock never
+ * rotates anything itself: turning the display is the source's business. */
 typedef struct {
     void (*read)(void *ctx, app_clock_reading_t *out);
     bool (*write)(void *ctx, const struct tm *local);
     bool (*sync)(void *ctx);
     void (*zone_get)(void *ctx, app_clock_zone_t *out);
     bool (*zone_set)(void *ctx, const char *iana);
+    bool (*rotate_get)(void *ctx);
+    bool (*rotate_set)(void *ctx, bool enabled);
     void *ctx;
 } app_clock_source_t;
 
@@ -64,6 +69,8 @@ typedef struct {
     uint32_t manual_sets;           /**< Times accepted from the set screen. */
     uint32_t sync_requests;         /**< Tower taps that started a sync. */
     uint32_t zone_changes;          /**< Zones accepted from the time-zone screen. */
+    bool auto_rotate;               /**< Auto-rotate state the Settings switch shows. */
+    uint32_t rotate_changes;        /**< Auto-rotate changes the source accepted. */
     esp_gsp_err_t last_error;       /**< Most recent setter/timer error, or ESP_GSP_OK. */
 } app_clock_snapshot_t;
 

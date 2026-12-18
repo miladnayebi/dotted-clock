@@ -4,6 +4,7 @@
 #include "app_clock.h"
 #include "app_config.h"
 #include "app_display.h"
+#include "app_orient.h"
 #include "app_time.h"
 #include "esp_iris.h"
 #include "esp_log.h"
@@ -81,6 +82,29 @@ static bool set_device_zone(void *ctx, const char *iana)
     return err == ESP_OK;
 }
 
+static bool get_auto_rotate(void *ctx)
+{
+    (void)ctx;
+    return app_orient_auto_get();
+}
+
+static bool set_auto_rotate(void *ctx, bool enabled)
+{
+    (void)ctx;
+    const esp_err_t err = app_orient_auto_set(enabled);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "Auto-rotate not changed (%s)", esp_err_to_name(err));
+    }
+    return err == ESP_OK;
+}
+
+/* Runs on the orientation task: the only caller of app_display_set_turn(). */
+static esp_err_t turn_display(void *ctx, app_orient_turn_t turn)
+{
+    (void)ctx;
+    return app_display_set_turn(application.ui, (uint16_t)turn);
+}
+
 static void start_time_source(void)
 {
     /* Wi-Fi is provisioned in Vibe Mode; app_time copies what it needs. */
@@ -120,9 +144,13 @@ void app_main(void)
     ESP_ERROR_CHECK(iris_screen_mirror_init());
     ESP_ERROR_CHECK(esp_gsp_esp_lcd_start(&config, &display, &application.ui));
     ESP_ERROR_CHECK(iris_screen_mirror_attach(application.ui));
+    /* Without the orientation task the clock simply stays upright. */
+    const app_orient_config_t orient = { .apply = turn_display };
+    ESP_ERROR_CHECK_WITHOUT_ABORT(app_orient_start(&orient));
     const app_clock_source_t source = {
         .read = read_device_time, .write = write_device_time, .sync = sync_device_time,
         .zone_get = get_device_zone, .zone_set = set_device_zone,
+        .rotate_get = get_auto_rotate, .rotate_set = set_auto_rotate,
     };
     ESP_ERROR_CHECK(app_clock_create(application.ui, &source, &application.clock));
     /* GSP retains the timer context. Device UI/clock live until reboot;

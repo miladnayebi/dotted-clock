@@ -247,6 +247,8 @@ static void on_event(esp_gsp_handle_t ui, const esp_gsp_event_t *event, void *ct
         clock_zone_cancel(clock);
     } else if (gsp_clock_event_is_zone_ok(event)) {
         clock_zone_confirm(clock);
+    } else if (gsp_clock_event_is_rotate_toggle(event)) {
+        clock_settings_toggle(clock);
     } else if (gsp_clock_event_is_sync_now(event)) {
         if (clock->source.sync(clock->source.ctx)) {
             ++clock->sync_requests;
@@ -263,7 +265,8 @@ esp_gsp_err_t app_clock_create(esp_gsp_handle_t ui, const app_clock_source_t *so
     }
     *out_handle = NULL;
     if (!ui || !source || !source->read || !source->write || !source->sync ||
-            !source->zone_get || !source->zone_set) {
+            !source->zone_get || !source->zone_set || !source->rotate_get ||
+            !source->rotate_set) {
         return ESP_GSP_ERR_INVALID_ARG;
     }
     struct app_clock *clock = calloc(1, sizeof(*clock));
@@ -280,6 +283,7 @@ esp_gsp_err_t app_clock_create(esp_gsp_handle_t ui, const app_clock_source_t *so
         .day = -1, .month = -1, .year = -1, .lit = NO_DOT_LIT,
     };
     clock_refresh_now(clock);
+    clock_settings_init(clock);
     clock->refresh_timer = esp_gsp_timer_create(ui, REFRESH_PERIOD_MS, refresh, clock);
     if (!clock->refresh_timer) {
         free(clock);
@@ -310,6 +314,8 @@ esp_gsp_err_t app_clock_read(app_clock_handle_t handle, app_clock_snapshot_t *ou
         .manual_sets = handle->manual_sets,
         .sync_requests = handle->sync_requests,
         .zone_changes = handle->zone_changes,
+        .auto_rotate = handle->auto_rotate,
+        .rotate_changes = handle->rotate_changes,
         .last_error = handle->last_error,
     };
     return ESP_GSP_OK;

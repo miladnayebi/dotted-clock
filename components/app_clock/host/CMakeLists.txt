@@ -21,7 +21,8 @@ endif()
 
 add_subdirectory("${ESP_GSP_COMPONENT_DIR}/tools/sim_bridge" sim_bridge)
 gsp_add_backend(clock_backend
-    SOURCES ../app_clock.c ../app_clock_set.c ../app_clock_zone.c platform_pc.c
+    SOURCES ../app_clock.c ../app_clock_set.c ../app_clock_zone.c ../app_clock_settings.c
+            platform_pc.c
             ../../app_zones/app_zones.c ../../app_zones/zones_data.c
     INCLUDE_DIRECTORIES ../include ../../app_zones/include ../../app_zones
     SCENES ../ui/main.json)

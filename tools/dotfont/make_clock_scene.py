@@ -3,15 +3,18 @@
 """Generate components/app_clock/ui/main.json, the dotted clock scene.
 
 Layout follows docs/design/clock-mockup-final.png, live-indicator-mockup.png
-and manual-set-mockup.png. MosaicoDots places one dot cell at font_size / 10 px
+manual-set-mockup.png and settings-rotate-mockup.png. MosaicoDots places one dot cell at font_size / 10 px
 with half a cell of side bearing and puts the 6-row glyph block on the baseline
-(ascent = 0.8 em). Its icons (U+E000..U+E007) are drawn in pixels at font_size
+(ascent = 0.8 em). Its icons (U+E000..U+E009) are drawn in pixels at font_size
 100 and share one frame, so overlapping icon labels line up.
 
 Scene structure (paint order):
   clock_view   ring_00..59, tower parts, hours : minutes seconds, date, hold area
   set_view     time_edit (title, digits, 4 arrows), date_edit (title, 3 fields,
                6 arrows), cancel and ok buttons
+  zone_view    title, zone name and detail, 2 arrows, cancel and ok buttons
+  settings     bottom-edge drawer inside clock_view, painted last: title,
+               Auto-rotate switch (on/off icons and captions), ok closes it
 
 Callbacks (action "call", event arg):
   open_set        long-press on the time
@@ -22,6 +25,7 @@ Callbacks (action "call", event arg):
   sync_now        tap on the radio tower
   open_zone       long-press on the date
   zone_cancel, zone_ok
+  rotate_toggle   tap on the Auto-rotate switch
 
 Usage: python3 make_clock_scene.py ../../components/app_clock/ui/main.json
 """
@@ -53,6 +57,15 @@ ICON_TIP_PX = 53            # tip height above the baseline inside the icon
 ICON_CENTRE_PX = 40         # arrow/button centre height above the baseline
 ICON_ORIGIN_X = 50          # icon centre x inside its glyph
 
+SWIPE_HINT_CENTRE_Y = 408   # grey chevron under the date: swipe up for Settings
+SETTINGS_LABEL_SIZE = 50
+SETTINGS_LABEL_INK_TOP = 160
+SWITCH_SIZE = 140           # switch icon scale: about 126 x 59 px
+SWITCH_CENTRE_Y = 258
+SETTINGS_CAPTION_SIZE = 36
+SETTINGS_CAPTION_INK_TOP = 318
+CAPTION_CHARS = " Fdeiopprstuxy"   # "Top stays on top", "Fixed upright"
+
 RING_RADIUS = 205
 RING_DOT = 8
 RING_DOT_MAJOR = 11         # every fifth second
@@ -71,6 +84,7 @@ MONTH_CHARS = "ADFJMNOSabceglnoprtuvy"
 GLYPH = {
     "mast": "", "wave1": "", "wave2": "", "cross": "",
     "up": "", "down": "", "cancel": "", "ok": "",
+    "switch_on": "", "switch_off": "",
 }
 
 
@@ -122,10 +136,11 @@ def label(name, x, y, w, size, color, text, charset, align="left", h=None):
     return obj
 
 
-def icon(name, glyph, centre_x, top, color, h=ICON_SIZE):
+def icon(name, glyph, centre_x, top, color, h=ICON_SIZE, size=ICON_SIZE):
     """An icon label whose glyph centre lands on centre_x."""
-    obj = label(None, centre_x - ICON_ORIGIN_X, top, ICON_SIZE, ICON_SIZE, color,
-                GLYPH[glyph], GLYPH[glyph], h=h)
+    scale = size / ICON_SIZE
+    obj = label(None, centre_x - ICON_ORIGIN_X * scale, top, size, size, color,
+                GLYPH[glyph], GLYPH[glyph], h=h * scale)
     if name:
         obj["name"] = name
     return obj
@@ -229,6 +244,9 @@ def clock_view(scene):
     # Hold the date to choose the time zone.
     date = next(o for o in scene.objects if o.get("name") == "date")
     scene.add(touch(date, calls(("long", "open_zone", {}))), "clock_view")
+    # Hint for the Settings drawer, which opens with a pull from the bottom edge.
+    hint_top = SWIPE_HINT_CENTRE_Y - (ascent(ICON_SIZE) - ICON_CENTRE_PX)
+    scene.add(icon(None, "up", SCREEN / 2, hint_top, GREY, h=80), "clock_view")
 
 
 def set_view(scene):
@@ -315,6 +333,46 @@ def zone_view(scene):
         scene.add(touch(obj, calls(("click", callback, {}))), "zone_view")
 
 
+def settings_drawer(scene):
+    """Full-screen drawer pulled up from the bottom edge of the clock face.
+
+    It is a child of clock_view, so it disappears with the set and zone screens,
+    and it comes last in the objects array so it paints over the whole face."""
+    scene.add({"type": "drawer", "name": "settings", "x": 0, "y": 0, "w": SCREEN,
+               "h": SCREEN, "edge": "bottom", "open": False, "bg_color": "#000000"},
+              "clock_view")
+    title_top = 62 + glyph_height(TITLE_SIZE) - ascent(TITLE_SIZE)
+    scene.add(label(None, 40, title_top, SCREEN - 80, TITLE_SIZE, GREY, "Settings",
+                    "Settings", align="center"), "settings")
+    label_top = (SETTINGS_LABEL_INK_TOP + glyph_height(SETTINGS_LABEL_SIZE)
+                 - ascent(SETTINGS_LABEL_SIZE))
+    scene.add(label(None, 30, label_top, SCREEN - 60, SETTINGS_LABEL_SIZE, WHITE,
+                    "Auto-rotate", "Auto-rotate", align="center"), "settings")
+
+    # One icon and one caption per state; app_clock shows the matching pair.
+    scale = SWITCH_SIZE / ICON_SIZE
+    switch_top = SWITCH_CENTRE_Y - (ascent(ICON_SIZE) - ICON_CENTRE_PX) * scale
+    caption_top = (SETTINGS_CAPTION_INK_TOP + glyph_height(SETTINGS_CAPTION_SIZE)
+                   - ascent(SETTINGS_CAPTION_SIZE))
+    for state, color, text, hidden in (("on", ORANGE, "Top stays on top", False),
+                                       ("off", GREY, "Fixed upright", True)):
+        scene.add(icon(f"rotate_{state}", f"switch_{state}", SCREEN / 2, switch_top, color,
+                       size=SWITCH_SIZE), "settings", hidden=hidden, visible_bind=True)
+        caption = label(None, 30, caption_top, SCREEN - 60, SETTINGS_CAPTION_SIZE, color,
+                        text, CAPTION_CHARS, align="center")
+        caption["name"] = f"rotate_{state}_caption"
+        scene.add(caption, "settings", hidden=hidden, visible_bind=True)
+    switch_area = {"x": round(SCREEN / 2 - 90), "y": round(SWITCH_CENTRE_Y - 50),
+                   "w": 180, "h": 100}
+    scene.add(touch(switch_area, calls(("click", "rotate_toggle", {}))), "settings")
+
+    button_top = 400 - (ascent(ICON_SIZE) - ICON_CENTRE_PX)
+    done = icon(None, "ok", SCREEN / 2, button_top, ORANGE)
+    scene.add(done, "settings")
+    scene.add(touch(done, [{"event": "click", "action": "drawer_close",
+                            "target_name": "settings", "animated": True}]), "settings")
+
+
 def main(output):
     scene = Scene()
     scene.add({"type": "container", "x": 0, "y": 0, "w": SCREEN, "h": SCREEN,
@@ -322,6 +380,7 @@ def main(output):
     clock_view(scene)
     set_view(scene)
     zone_view(scene)
+    settings_drawer(scene)
     document = {
         "screen": "clock", "w": SCREEN, "h": SCREEN, "screen_bg": "#000000",
         "font": FONT, "default_font_size": DATE_SIZE, "swipe": False,

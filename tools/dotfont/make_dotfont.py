@@ -205,6 +205,40 @@ def button_ok():
     return button_ring() + short + long_
 
 
+SWITCH_W, SWITCH_H, SWITCH_PITCH = 90, 42, 6.2
+SWITCH_KNOB_R = 13
+
+
+def switch(on):
+    """Dotted stadium switch: outline ring, filled knob right (on) or left (off)."""
+    rad = SWITCH_H / 2
+    straight = SWITCH_W - SWITCH_H
+    left, right = 50 - straight / 2, 50 + straight / 2
+    perimeter = 2 * straight + 2 * math.pi * rad
+    count = round(perimeter / SWITCH_PITCH)
+    dots = []
+    for i in range(count):
+        p = i * perimeter / count
+        if p < straight:
+            x, y = left + p, BUTTON_CENTRE_Y + rad
+        elif p < straight + math.pi * rad:
+            a = math.pi / 2 - (p - straight) / rad
+            x, y = right + rad * math.cos(a), BUTTON_CENTRE_Y + rad * math.sin(a)
+        elif p < 2 * straight + math.pi * rad:
+            x, y = right - (p - straight - math.pi * rad), BUTTON_CENTRE_Y - rad
+        else:
+            a = -math.pi / 2 - (p - 2 * straight - math.pi * rad) / rad
+            x, y = left + rad * math.cos(a), BUTTON_CENTRE_Y + rad * math.sin(a)
+        dots.append((x, y, 1.6))
+    knob_x = right if on else left
+    step = 6
+    for row in range(-2, 3):
+        for column in range(-2, 3):
+            if row * row + column * column <= 5:
+                dots.append((knob_x + column * step, BUTTON_CENTRE_Y + row * step, 2.4))
+    return dots
+
+
 ICONS = {
     0xE000: ("tower.mast", tower_mast),
     0xE001: ("tower.wave1", lambda: tower_waves(WAVE_INNER_R)),
@@ -214,6 +248,8 @@ ICONS = {
     0xE005: ("chevron.down", lambda: chevron(False)),
     0xE006: ("button.cancel", button_cancel),
     0xE007: ("button.ok", button_ok),
+    0xE008: ("switch.on", lambda: switch(True)),
+    0xE009: ("switch.off", lambda: switch(False)),
 }
 
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-/* Private to app_clock: shared by app_clock.c (clock face, tower, events) and
- * app_clock_set.c (set screen). Never included outside this component. */
+/* Private to app_clock: shared by app_clock.c (clock face, tower, events),
+ * app_clock_set.c (set screen), app_clock_zone.c (time-zone screen) and
+ * app_clock_settings.c (Settings drawer). Never included outside this component. */
 #pragma once
 
 #include <stdbool.h>
@@ -56,6 +57,8 @@ struct app_clock {
     uint32_t manual_sets;
     uint32_t sync_requests;
     uint32_t zone_changes;
+    bool auto_rotate;           /* state the Settings switch shows */
+    uint32_t rotate_changes;
     esp_gsp_err_t last_error;
 };
 
@@ -79,3 +82,7 @@ void clock_zone_step(struct app_clock *clock, int step);
 void clock_zone_refresh(struct app_clock *clock);   /* lookup may finish while open */
 void clock_zone_cancel(struct app_clock *clock);
 void clock_zone_confirm(struct app_clock *clock);
+
+/* Settings drawer (app_clock_settings.c). All run on the UI loop. */
+void clock_settings_init(struct app_clock *clock);    /* show the source's setting */
+void clock_settings_toggle(struct app_clock *clock);

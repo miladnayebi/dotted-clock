@@ -1,0 +1,126 @@
+{
+ "schema_version": 1,
+ "steps": [
+  {
+   "action": "wait",
+   "frames": 30
+  },
+  {
+   "action": "screenshot",
+   "file": "01-clock.png"
+  },
+  {
+   "action": "expect_visible",
+   "name": "rotate_on",
+   "visible": false
+  },
+  {
+   "action": "drag",
+   "x1": 240,
+   "y1": 476,
+   "x2": 240,
+   "y2": 60
+  },
+  {
+   "action": "wait",
+   "frames": 60
+  },
+  {
+   "action": "expect_visible",
+   "name": "rotate_on",
+   "visible": true
+  },
+  {
+   "action": "expect_visible",
+   "name": "rotate_off",
+   "visible": false
+  },
+  {
+   "action": "screenshot",
+   "file": "02-settings-on.png"
+  },
+  {
+   "action": "tap",
+   "x": 240,
+   "y": 258,
+   "callbacks": [
+    "rotate_toggle"
+   ]
+  },
+  {
+   "action": "wait_visible",
+   "name": "rotate_off",
+   "visible": true,
+   "max_frames": 30
+  },
+  {
+   "action": "expect_visible",
+   "name": "rotate_on",
+   "visible": false
+  },
+  {
+   "action": "screenshot",
+   "file": "03-settings-off.png"
+  },
+  {
+   "action": "tap",
+   "x": 240,
+   "y": 258,
+   "callbacks": [
+    "rotate_toggle"
+   ]
+  },
+  {
+   "action": "wait_visible",
+   "name": "rotate_on",
+   "visible": true,
+   "max_frames": 30
+  },
+  {
+   "action": "tap",
+   "x": 240,
+   "y": 400
+  },
+  {
+   "action": "wait",
+   "frames": 60
+  },
+  {
+   "action": "expect_visible",
+   "name": "rotate_on",
+   "visible": false
+  },
+  {
+   "action": "screenshot",
+   "file": "04-closed.png"
+  },
+  {
+   "action": "drag",
+   "x1": 240,
+   "y1": 300,
+   "x2": 240,
+   "y2": 60
+  },
+  {
+   "action": "tap",
+   "x": 240,
+   "y": 100,
+   "callbacks": [
+    "sync_now"
+   ]
+  },
+  {
+   "action": "wait",
+   "frames": 60
+  },
+  {
+   "action": "expect_visible",
+   "name": "rotate_on",
+   "visible": false
+  },
+  {
+   "action": "screenshot",
+   "file": "05-mid-drag-ignored.png"
+  }
+ ]
+}

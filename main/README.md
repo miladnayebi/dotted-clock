@@ -1,11 +1,14 @@
 # main: device composition root
 
 Initializes platform services, starts Recovery, reads shared Wi-Fi configuration,
-loads the UI bundle, prepares the display, starts GSP and attaches the application
-controller, in that order. It contains no input handling, animation or drawing
+loads the UI bundle, prepares the display, starts GSP, starts Auto-rotate
+(`app_orient`, whose task turns the display through `app_display_set_turn()`)
+and attaches the clock controller, in that order. Auto-rotate failing to start
+leaves the clock upright. It contains no input handling, animation or drawing
 rules and exports no headers.
 
-Private dependencies: `app_config`, `app_display`, `app_hello`, Iris, Recovery,
+Private dependencies: `app_clock`, `app_config`, `app_display`, `app_orient`,
+`app_time`, Iris, Recovery,
 bundle loading, screen mirroring, Mbed TLS, NVS and logging. Shared product/platform
 components retain their names. Central dependency pins/overrides live in
 `idf_component.yml`.

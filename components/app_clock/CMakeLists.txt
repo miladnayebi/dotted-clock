@@ -1,4 +1,4 @@
-idf_component_register(SRCS "app_clock.c" "app_clock_set.c" "app_clock_zone.c"
+idf_component_register(SRCS "app_clock.c" "app_clock_set.c" "app_clock_zone.c" "app_clock_settings.c"
     INCLUDE_DIRS "include"
     REQUIRES esp-gsp
     PRIV_REQUIRES app_zones)

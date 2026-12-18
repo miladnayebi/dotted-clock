@@ -8,6 +8,9 @@
  *   DOTTED_CLOCK_SIM_ZONE   chosen IANA zone; unset or "auto" means Auto
  *   DOTTED_CLOCK_SIM_DETECTED  zone the pretend lookup finds (default Europe/Berlin,
  *                        "none" = lookup fails). It answers after SIM_LOOKUP_DELAY_S.
+ *   DOTTED_CLOCK_SIM_ROTATE  "off" starts with Auto-rotate off (default on). The
+ *                        desktop has no motion sensor, so the switch only
+ *                        changes the setting; nothing turns.
  * Without DOTTED_CLOCK_SIM_START the computer's clock is shown in that zone.
  * Setting the time on the set screen behaves like the device: the shown time
  * jumps to the entered value and the state becomes "internal". Tapping the
@@ -36,6 +39,7 @@ static struct {
     app_clock_zone_t zone;
     char lookup_result[APP_CLOCK_ZONE_LEN];   /* "" = the pretend lookup fails */
     time_t lookup_at;           /* pending pretend lookup answer; 0 = none */
+    bool auto_rotate;
 } backend;
 
 /* Like the device, TZ only changes on the UI loop (inside read_time). */
@@ -74,6 +78,20 @@ static bool zone_set(void *ctx, const char *iana)
     }
     apply_zone();
     fprintf(stderr, "clock_backend: zone set to %s\n", iana ? iana : "Auto");
+    return true;
+}
+
+static bool rotate_get(void *ctx)
+{
+    (void)ctx;
+    return backend.auto_rotate;
+}
+
+static bool rotate_set(void *ctx, bool enabled)
+{
+    (void)ctx;
+    backend.auto_rotate = enabled;
+    fprintf(stderr, "clock_backend: auto-rotate %s\n", enabled ? "on" : "off");
     return true;
 }
 
@@ -151,6 +169,9 @@ static void configure_from_environment(void)
         }
     }
 
+    const char *rotate = getenv("DOTTED_CLOCK_SIM_ROTATE");
+    backend.auto_rotate = !(rotate && strcmp(rotate, "off") == 0);
+
     backend.zone.automatic = true;
     const char *chosen = getenv("DOTTED_CLOCK_SIM_ZONE");
     if (chosen && strcmp(chosen, "auto") != 0) {
@@ -188,6 +209,7 @@ esp_gsp_err_t gsp_bridge_app_init(esp_gsp_handle_t ui)
     const app_clock_source_t source = {
         .read = read_time, .write = write_time, .sync = sync_time,
         .zone_get = zone_get, .zone_set = zone_set,
+        .rotate_get = rotate_get, .rotate_set = rotate_set,
     };
     return app_clock_create(ui, &source, &backend.controller);
 }
@@ -198,11 +220,13 @@ void gsp_bridge_app_deinit(esp_gsp_handle_t ui)
     app_clock_snapshot_t snapshot;
     if (app_clock_read(backend.controller, &snapshot) == ESP_GSP_OK) {
         fprintf(stderr, "clock_backend: state=%d lit=%d setting=%d ticks=%u manual_sets=%u "
-                "sync_requests=%u zone_changes=%u zone=%s last_error=%d\n", (int)snapshot.state,
+                "sync_requests=%u zone_changes=%u zone=%s auto_rotate=%d rotate_changes=%u "
+                "last_error=%d\n", (int)snapshot.state,
                 (int)snapshot.lit_seconds, (int)snapshot.setting, (unsigned)snapshot.ticks,
                 (unsigned)snapshot.manual_sets, (unsigned)snapshot.sync_requests,
                 (unsigned)snapshot.zone_changes,
-                backend.zone.automatic ? "auto" : backend.zone.chosen, (int)snapshot.last_error);
+                backend.zone.automatic ? "auto" : backend.zone.chosen, (int)snapshot.auto_rotate,
+                (unsigned)snapshot.rotate_changes, (int)snapshot.last_error);
     }
     /* The bridge calls deinit after poll exits; no callbacks can use the state. */
     const esp_gsp_err_t err = app_clock_destroy(&backend.controller);

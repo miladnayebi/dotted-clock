@@ -1074,6 +1074,21 @@
    "parent_name": "clock_view"
   },
   {
+   "type": "label",
+   "x": 190,
+   "y": 368,
+   "w": 100,
+   "h": 80,
+   "text": "\ue004",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 100,
+   "fg_color": "#969696",
+   "text_align": "left",
+   "overflow": "clip",
+   "font_charset": "\ue004",
+   "parent_name": "clock_view"
+  },
+  {
    "type": "container",
    "name": "set_view",
    "x": 0,
@@ -2054,6 +2069,172 @@
     }
    ],
    "parent_name": "zone_view"
+  },
+  {
+   "type": "drawer",
+   "name": "settings",
+   "x": 0,
+   "y": 0,
+   "w": 480,
+   "h": 480,
+   "edge": "bottom",
+   "open": false,
+   "bg_color": "#000000",
+   "parent_name": "clock_view"
+  },
+  {
+   "type": "label",
+   "x": 40,
+   "y": 50,
+   "w": 400,
+   "h": 50,
+   "text": "Settings",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 50,
+   "fg_color": "#969696",
+   "text_align": "center",
+   "overflow": "clip",
+   "font_charset": "Settings",
+   "parent_name": "settings"
+  },
+  {
+   "type": "label",
+   "x": 30,
+   "y": 148,
+   "w": 420,
+   "h": 50,
+   "text": "Auto-rotate",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 50,
+   "fg_color": "#FFFFFF",
+   "text_align": "center",
+   "overflow": "clip",
+   "font_charset": "Auto-rotate",
+   "parent_name": "settings"
+  },
+  {
+   "type": "label",
+   "x": 170,
+   "y": 202,
+   "w": 140,
+   "h": 140,
+   "text": "\ue008",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 140,
+   "fg_color": "#FF4C00",
+   "text_align": "left",
+   "overflow": "clip",
+   "font_charset": "\ue008",
+   "name": "rotate_on",
+   "parent_name": "settings",
+   "bind": "rotate_on",
+   "bind_target": "visible"
+  },
+  {
+   "type": "label",
+   "x": 30,
+   "y": 309,
+   "w": 420,
+   "h": 36,
+   "text": "Top stays on top",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 36,
+   "fg_color": "#FF4C00",
+   "text_align": "center",
+   "overflow": "clip",
+   "font_charset": " Fdeiopprstuxy",
+   "name": "rotate_on_caption",
+   "parent_name": "settings",
+   "bind": "rotate_on_caption",
+   "bind_target": "visible"
+  },
+  {
+   "type": "label",
+   "x": 170,
+   "y": 202,
+   "w": 140,
+   "h": 140,
+   "text": "\ue009",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 140,
+   "fg_color": "#969696",
+   "text_align": "left",
+   "overflow": "clip",
+   "font_charset": "\ue009",
+   "name": "rotate_off",
+   "parent_name": "settings",
+   "hidden": true,
+   "bind": "rotate_off",
+   "bind_target": "visible"
+  },
+  {
+   "type": "label",
+   "x": 30,
+   "y": 309,
+   "w": 420,
+   "h": 36,
+   "text": "Fixed upright",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 36,
+   "fg_color": "#969696",
+   "text_align": "center",
+   "overflow": "clip",
+   "font_charset": " Fdeiopprstuxy",
+   "name": "rotate_off_caption",
+   "parent_name": "settings",
+   "hidden": true,
+   "bind": "rotate_off_caption",
+   "bind_target": "visible"
+  },
+  {
+   "type": "button",
+   "x": 150,
+   "y": 208,
+   "w": 180,
+   "h": 100,
+   "bg_color": "#00000000",
+   "press_feedback": false,
+   "events": [
+    {
+     "event": "click",
+     "action": "call",
+     "target_name": "rotate_toggle"
+    }
+   ],
+   "parent_name": "settings"
+  },
+  {
+   "type": "label",
+   "x": 190,
+   "y": 360,
+   "w": 100,
+   "h": 100,
+   "text": "\ue007",
+   "font": "fonts/MosaicoDots.ttf",
+   "font_size": 100,
+   "fg_color": "#FF4C00",
+   "text_align": "left",
+   "overflow": "clip",
+   "font_charset": "\ue007",
+   "parent_name": "settings"
+  },
+  {
+   "type": "button",
+   "x": 190,
+   "y": 360,
+   "w": 100,
+   "h": 100,
+   "bg_color": "#00000000",
+   "press_feedback": false,
+   "events": [
+    {
+     "event": "click",
+     "action": "drawer_close",
+     "target_name": "settings",
+     "animated": true
+    }
+   ],
+   "parent_name": "settings"
   }
  ]
 }

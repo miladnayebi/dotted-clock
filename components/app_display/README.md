@@ -14,8 +14,9 @@ esp_err_t err = app_display_init(&display);
 
 The CO5300 QSPI panel requires both the refresh window's X origin and width to
 be multiples of 4 pixels. `app_display_init()` explicitly sets GSP's
-`render_alignment.x_pixels = 4` and `render_alignment.width_pixels = 4` on the
-device. Keep both values: GSP defaults to no expansion, and the BSP's area rounder
+`render_alignment` to 4 pixels for X, Y, width and height on the device: when
+the picture is turned 90 or 270 degrees, logical Y becomes the panel's X. Keep
+these values: GSP defaults to no expansion, and the BSP's area rounder
 only handles LVGL. Existing generated applications must apply the same change
 to their device display configuration; updating the template does not patch them.
 
@@ -25,7 +26,26 @@ applications that provide it. Check for shifted pixels, corruption and stale
 regions. Host simulation and Iris screenshots cannot establish panel alignment;
 Iris captures the pixel buffer before the panel transfer.
 
-Call once from boot, before GSP starts; do not call from ISR or concurrently.
+## Turning the picture
+
+```c
+app_display_set_turn(ui, 90);   /* picture top on the panel's right edge */
+```
+
+`app_display_set_turn()` pauses the running UI, detaches the display, rebinds
+it with the presenter rotation for the turn (`TURNS` table: 90 maps to
+`ESP_DISPLAY_PRESENT_ROTATE_90`) and resumes with a full redraw. The presenter
+maps touch through the same rotation, so touches keep landing on what is drawn.
+Panel and touch handles stay with the BSP. Rotation needs the TE-synchronized
+presenter path (`CONFIG_BSP_CO5300_ENABLE_TE`); free-running GRAM output rejects
+it. A rebind failure restores the previous rotation; a pause timeout leaves the
+UI running unchanged. Call it from one application task only (the device uses
+`app_orient`'s task), never from the GSP UI loop. It keeps the configuration
+from `app_display_init()` in private static storage for this.
+
+## Contracts
+
+Call `app_display_init()` once from boot, before GSP starts; do not call from ISR or concurrently.
 Configuration is copied to caller storage only on success. Hardware handles are
 borrowed from the singleton BSP and remain alive until reboot. Optional touch
 failure yields `ESP_OK` with `display.touch == NULL`; display failure propagates.
