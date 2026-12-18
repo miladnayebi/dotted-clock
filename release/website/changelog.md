@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+Auto-rotate: swipe up from the bottom edge for Settings. With Auto-rotate on
+(the default) the motion sensor keeps the top of the clock on top, whichever
+way the board stands. Turn it off to keep the clock fixed upright.
+
+自动旋转：从屏幕底边向上滑动打开设置。开启自动旋转（默认开启）后，运动传感器会让时钟顶部始终朝上，无论设备如何摆放；关闭后时钟固定正向显示。
+
 ## 1.1.0
 
 Time zones for the whole world: Auto finds the zone from the internet

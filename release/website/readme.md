@@ -23,6 +23,11 @@ fills in orange as the minute passes.
   zone from the internet connection. Hold the date to pick one of about 140
   cities instead, from UTC-11 to UTC+14. Daylight saving follows each city's
   rules.
+- **Auto-rotate.** Swipe up from the bottom edge for Settings. With
+  Auto-rotate on (the default) the motion sensor keeps the top of the clock on
+  top, whichever way you stand the board; the clock turns once the board has
+  held its new position for half a second, and keeps its position while lying
+  flat. Turn it off to keep the clock fixed upright.
 
 ## Good to know
 
@@ -46,6 +51,7 @@ fills in orange as the minute passes.
 - **手动设置时间**：长按时间进入设置界面，先设置时、分，点 ✓，再设置日、月、年，点 ✓；✕ 取消。下次联网校时会覆盖手动设置的时间。
 - **重启后保留时间**，在下次校时前显示灰色信号塔。
 - **支持全球时区**：默认（Auto）根据网络连接自动识别时区；长按日期可从约 140 个城市（UTC-11 至 UTC+14）中手动选择。夏令时按各城市规则自动切换。
+- **自动旋转**：从屏幕底边向上滑动打开设置。开启自动旋转（默认开启）后，运动传感器会让时钟顶部始终朝上，无论设备如何摆放；设备在新位置保持半秒后时钟才会转动，平放时保持当前方向。关闭后时钟固定正向显示。
 
 ## 注意
 

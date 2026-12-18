@@ -20,5 +20,5 @@ include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/mosaico_idf_project.cmake")
 # too, so released firmware never carries the builder's home folder.
 get_filename_component(MOSAICO_WORKSPACE_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 idf_build_set_property(COMPILE_OPTIONS "-ffile-prefix-map=${MOSAICO_WORKSPACE_ROOT}=/WORKSPACE" APPEND)
-project(dotted_clock VERSION 1.1.0)
+project(dotted_clock VERSION 1.2.0)
 include("${MOSAICO_UTILS_ROOT}/mosaico-tools/cmake/system_update.cmake")
