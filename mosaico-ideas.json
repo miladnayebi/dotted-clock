@@ -1,0 +1,32 @@
+{
+  "schema": "mosaico-ideas/project-release/1",
+  "project": {
+    "title": "Dotted Clock",
+    "content_type": "software",
+    "category_id": 30,
+    "tags": ["clock", "time", "wifi", "dot-matrix"]
+  },
+  "firmware": "build/dotted_clock-system-update.irisfw",
+  "website": {
+    "readme": "release/website/readme.md",
+    "changelog": "release/website/changelog.md",
+    "covers": ["release/website/cover.png"]
+  },
+  "device": {
+    "default_locale": "en",
+    "presentations": {
+      "zh-CN": {
+        "name": "点阵时钟",
+        "description": "开机画面风格的点阵时钟。通过 Wi-Fi 自动校时，信号塔显示时间来源，轻点立即校时；长按时间手动设置。自动识别时区，也可长按日期选择城市。",
+        "font": "release/assets/fonts/NotoSansSC-subset.otf",
+        "icon": "release/assets/icon.png"
+      },
+      "en": {
+        "name": "Dotted Clock",
+        "description": "Boot-splash style dot clock. Sets itself over Wi-Fi; the radio tower shows if the time is live, tap it to sync. Hold the time to set it. Time zone found automatically, or hold the date to pick a city.",
+        "font": "release/assets/fonts/NotoSansSC-subset.otf",
+        "icon": "release/assets/icon.png"
+      }
+    }
+  }
+}
